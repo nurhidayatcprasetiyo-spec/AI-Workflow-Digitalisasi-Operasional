@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Workflow System — Nurhidayat C.P.</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07090f;
+  --s1:       #0d1117;
+  --s2:       #121820;
+  --s3:       #1a2230;
+  --border:   #1e2d42;
+  --border2:  #2a3f58;
+  --cyan:     #00d4ff;
+  --cyan2:    #00a8cc;
+  --cyan-dim: rgba(0,212,255,0.1);
+  --cyan-glow:rgba(0,212,255,0.06);
+  --violet:   #a855f7;
+  --violet-dim:rgba(168,85,247,0.1);
+  --green:    #10b981;
+  --green-dim:rgba(16,185,129,0.1);
+  --amber:    #f59e0b;
+  --amber-dim:rgba(245,158,11,0.1);
+  --red:      #ef4444;
+  --text:     #e2eaf5;
+  --text2:    #6b8aaa;
+  --text3:    #364a61;
+  --sans:  'Outfit', sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Ambient grid */
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Glow orbs */
+body::after {
+  content:''; position:fixed; z-index:0; pointer-events:none;
+  width:600px; height:600px; border-radius:50%;
+  background: radial-gradient(circle, rgba(0,212,255,0.04) 0%, transparent 70%);
+  top:-200px; right:-200px;
+}
+
+.app { position:relative; z-index:1; display:flex; flex-direction:column; min-height:100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 0 28px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(7,9,15,0.9);
+  backdrop-filter: blur(20px);
+  position: sticky; top:0; z-index:100;
+}
+
+.brand { display:flex; align-items:center; gap:12px; }
+
+.brand-mark {
+  width:34px; height:34px; border-radius:8px;
+  background: linear-gradient(135deg, var(--cyan2), var(--violet));
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:800; color:white; letter-spacing:-1px;
+  font-family: var(--mono);
+}
+
+.brand-info { line-height:1.2; }
+.brand-name { font-size:14px; font-weight:700; color:var(--text); letter-spacing:-0.3px; }
+.brand-ver  { font-size:10px; font-family:var(--mono); color:var(--text3); letter-spacing:1px; }
+
+.topnav { display:flex; gap:4px; }
+.topnav-btn {
+  padding: 6px 14px; border-radius:6px; cursor:pointer;
+  font-size:12px; font-weight:500; color:var(--text2);
+  transition: all 0.2s; border:1px solid transparent;
+  font-family:var(--sans);
+}
+.topnav-btn:hover { color:var(--text); background:var(--s2); }
+.topnav-btn.active { color:var(--cyan); background:var(--cyan-dim); border-color:rgba(0,212,255,0.2); }
+
+.topbar-right { display:flex; align-items:center; gap:12px; }
+
+.status-chip {
+  display:flex; align-items:center; gap:6px;
+  padding: 5px 10px; border-radius:20px;
+  background: var(--green-dim); border:1px solid rgba(16,185,129,0.2);
+  font-size:11px; font-family:var(--mono); color:var(--green); letter-spacing:1px;
+}
+
+.pulse { width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+.user-badge {
+  font-size:11px; font-family:var(--mono); color:var(--text2);
+  padding:5px 10px; border:1px solid var(--border); border-radius:6px;
+}
+
+/* ── LAYOUT ── */
+.body-layout { display:flex; flex:1; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:220px; flex-shrink:0;
+  border-right:1px solid var(--border);
+  padding:20px 12px;
+  display:flex; flex-direction:column; gap:4px;
+}
+
+.side-label {
+  font-size:9px; font-family:var(--mono); letter-spacing:3px;
+  color:var(--text3); text-transform:uppercase;
+  padding:0 8px; margin:14px 0 6px;
+}
+
+.side-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:8px; cursor:pointer;
+  font-size:13px; font-weight:500; color:var(--text2);
+  transition:all 0.2s; border:1px solid transparent;
+  position:relative;
+}
+
+.side-item:hover { background:var(--s2); color:var(--text); }
+.side-item.active {
+  background:var(--cyan-dim); color:var(--cyan);
+  border-color:rgba(0,212,255,0.15);
+}
+
+.side-icon { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+
+.side-badge {
+  margin-left:auto; font-size:9px; font-family:var(--mono);
+  padding:1px 6px; border-radius:10px;
+  background:rgba(245,158,11,0.15); color:var(--amber); border:1px solid rgba(245,158,11,0.2);
+}
+.side-badge.cyan { background:var(--cyan-dim); color:var(--cyan); border-color:rgba(0,212,255,0.2); }
+.side-badge.violet { background:var(--violet-dim); color:var(--violet); border-color:rgba(168,85,247,0.2); }
+
+/* ── MAIN ── */
+.main { flex:1; padding:24px 28px; overflow-y:auto; }
+
+.page { display:none; animation:fadeIn 0.35s ease both; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── PAGE HEADER ── */
+.ph { margin-bottom:24px; }
+.ph-eyebrow { font-size:10px; font-family:var(--mono); letter-spacing:3px; color:var(--cyan2); text-transform:uppercase; margin-bottom:6px; }
+.ph-title { font-size:24px; font-weight:800; letter-spacing:-0.5px; }
+.ph-sub { font-size:13px; color:var(--text2); margin-top:4px; }
+
+/* ── GRID ── */
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+.g21 { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:20px; }
+
+/* ── CARD ── */
+.card {
+  background:var(--s1); border:1px solid var(--border);
+  border-radius:10px; padding:18px;
+  transition:border-color 0.2s;
+}
+.card:hover { border-color:var(--border2); }
+.card-title {
+  font-size:10px; font-family:var(--mono); letter-spacing:2px;
+  color:var(--text3); text-transform:uppercase; margin-bottom:14px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.card-badge {
+  font-size:9px; padding:2px 7px; border-radius:4px;
+  font-family:var(--mono); letter-spacing:1px;
+}
+.cb-cyan   { background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(0,212,255,0.2); }
+.cb-green  { background:var(--green-dim); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+.cb-violet { background:var(--violet-dim); color:var(--violet); border:1px solid rgba(168,85,247,0.2); }
+.cb-amber  { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(245,158,11,0.2); }
+
+/* ── KPI ── */
+.kpi-val { font-size:34px; font-weight:800; letter-spacing:-1px; line-height:1; margin-bottom:4px; }
+.kpi-lbl { font-size:12px; color:var(--text2); margin-bottom:8px; }
+.kpi-sub { font-size:10px; font-family:var(--mono); color:var(--text3); }
+.kpi-sub .up { color:var(--green); }
+.kpi-sub .dn { color:var(--red); }
+
+/* ── AI CHAT ── */
+.chat-container {
+  background:var(--s1); border:1px solid var(--border); border-radius:12px;
+  display:flex; flex-direction:column; height:520px; overflow:hidden;
+  margin-bottom:20px;
+}
+
+.chat-header {
+  padding:14px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px;
+  background:var(--s2);
+}
+
+.ai-avatar {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--cyan2),var(--violet));
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; flex-shrink:0;
+}
+
+.ai-name { font-size:13px; font-weight:600; }
+.ai-desc { font-size:11px; color:var(--text2); }
+
+.chat-messages {
+  flex:1; overflow-y:auto; padding:16px;
+  display:flex; flex-direction:column; gap:12px;
+  scroll-behavior:smooth;
+}
+
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-track { background:transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+.msg { display:flex; gap:10px; max-width:85%; animation:msgIn 0.3s ease both; }
+@keyframes msgIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+.msg.user { align-self:flex-end; flex-direction:row-reverse; }
+
+.msg-avatar {
+  width:30px; height:30px; border-radius:8px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700;
+}
+
+.msg-avatar.ai { background:linear-gradient(135deg,var(--cyan2),var(--violet)); color:white; font-size:13px; }
+.msg-avatar.user { background:var(--s3); color:var(--text2); border:1px solid var(--border2); }
+
+.msg-bubble {
+  border-radius:10px; padding:10px 14px;
+  font-size:13px; line-height:1.6;
+}
+
+.msg.ai   .msg-bubble { background:var(--s2); border:1px solid var(--border); color:var(--text); border-top-left-radius:2px; }
+.msg.user .msg-bubble { background:var(--cyan-dim); border:1px solid rgba(0,212,255,0.2); color:var(--text); border-top-right-radius:2px; }
+
+.msg-bubble strong { color:var(--cyan); }
+.msg-bubble ul { margin:6px 0 0 16px; }
+.msg-bubble li { margin-bottom:3px; }
+
+.typing-dots { display:flex; gap:4px; padding:4px 0; }
+.typing-dots span {
+  width:6px; height:6px; border-radius:50%; background:var(--text3);
+  animation:bounce 1.2s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay:0.2s; }
+.typing-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+.chat-suggestions {
+  padding:10px 16px 0;
+  display:flex; gap:8px; flex-wrap:wrap;
+}
+
+.suggestion-chip {
+  padding:6px 12px; border-radius:20px; cursor:pointer;
+  font-size:11px; color:var(--text2); font-family:var(--mono);
+  border:1px solid var(--border); background:var(--s2);
+  transition:all 0.2s; white-space:nowrap;
+}
+.suggestion-chip:hover { border-color:var(--cyan2); color:var(--cyan); background:var(--cyan-dim); }
+
+.chat-input-row {
+  padding:14px 16px; border-top:1px solid var(--border);
+  display:flex; gap:10px; align-items:flex-end;
+  background:var(--s2);
+}
+
+.chat-input {
+  flex:1; background:var(--s3); border:1px solid var(--border2);
+  border-radius:8px; padding:10px 14px;
+  color:var(--text); font-family:var(--sans); font-size:13px;
+  outline:none; resize:none; min-height:42px; max-height:120px;
+  transition:border-color 0.2s;
+  line-height:1.5;
+}
+.chat-input:focus { border-color:var(--cyan2); }
+.chat-input::placeholder { color:var(--text3); }
+
+.send-btn {
+  width:42px; height:42px; border-radius:8px; border:none; cursor:pointer;
+  background:linear-gradient(135deg,var(--cyan2),var(--violet));
+  color:white; font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  transition:opacity 0.2s; flex-shrink:0;
+}
+.send-btn:hover { opacity:0.85; }
+.send-btn:disabled { opacity:0.4; cursor:default; }
+
+/* ── WORKFLOW DIAGRAM ── */
+.workflow-nodes {
+  display:flex; align-items:center; gap:0;
+  padding:20px 0; overflow-x:auto;
+}
+
+.wf-node {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  min-width:110px; cursor:pointer;
+}
+
+.wf-icon {
+  width:52px; height:52px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; border:2px solid;
+  transition:all 0.2s; position:relative;
+}
+
+.wf-icon.cyan  { background:var(--cyan-dim); border-color:rgba(0,212,255,0.3); }
+.wf-icon.violet{ background:var(--violet-dim); border-color:rgba(168,85,247,0.3); }
+.wf-icon.green { background:var(--green-dim); border-color:rgba(16,185,129,0.3); }
+.wf-icon.amber { background:var(--amber-dim); border-color:rgba(245,158,11,0.3); }
+
+.wf-node:hover .wf-icon { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,212,255,0.15); }
+
+.wf-label { font-size:11px; font-weight:600; color:var(--text2); text-align:center; }
+.wf-sub   { font-size:9px; font-family:var(--mono); color:var(--text3); text-align:center; letter-spacing:0.5px; }
+
+.wf-arrow {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  color:var(--border2); font-size:18px; min-width:30px;
+}
+
+/* ── METRICS ROW ── */
+.metric-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.metric-row:last-child { border-bottom:none; }
+.metric-name { font-size:13px; color:var(--text2); }
+.metric-val  { font-family:var(--mono); font-size:13px; font-weight:700; color:var(--text); }
+.metric-bar  { width:80px; height:4px; background:var(--border); border-radius:2px; overflow:hidden; margin-left:12px; }
+.metric-fill { height:100%; border-radius:2px; }
+
+/* ── USE CASE GRID ── */
+.usecase-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+
+.usecase-card {
+  background:var(--s1); border:1px solid var(--border); border-radius:10px;
+  padding:16px; cursor:pointer; transition:all 0.2s;
+}
+.usecase-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+.usecase-card.active { border-color:var(--cyan2); background:var(--cyan-dim); }
+
+.uc-icon { font-size:24px; margin-bottom:8px; }
+.uc-name { font-size:13px; font-weight:600; margin-bottom:4px; }
+.uc-desc { font-size:11px; color:var(--text2); line-height:1.5; }
+
+/* ── TABLE ── */
+.tbl { width:100%; border-collapse:collapse; }
+.tbl th { font-size:9px; font-family:var(--mono); letter-spacing:2px; color:var(--text3);
+  text-transform:uppercase; padding:8px 12px; text-align:left;
+  border-bottom:1px solid var(--border); }
+.tbl td { padding:10px 12px; font-size:12px; border-bottom:1px solid rgba(30,45,66,0.5); color:var(--text2); }
+.tbl tr:hover td { background:var(--s2); }
+.tbl td:first-child { font-family:var(--mono); font-size:11px; color:var(--text); }
+
+/* ── FOOTER ── */
+.footer {
+  border-top:1px solid var(--border); padding:12px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:11px; font-family:var(--mono); color:var(--text3); letter-spacing:0.5px;
+  background:var(--s1);
+}
+.footer-hl { color:var(--cyan2); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">AI</div>
+    <div class="brand-info">
+      <div class="brand-name">AI WorkflowOS</div>
+      <div class="brand-ver">v3.1 · DIGITALISASI OPERASIONAL</div>
+    </div>
+  </div>
+  <div class="topnav">
+    <div class="topnav-btn active" onclick="showPage('dashboard',this)">Dashboard</div>
+    <div class="topnav-btn" onclick="showPage('aiassist',this)">AI Assistant</div>
+    <div class="topnav-btn" onclick="showPage('workflow',this)">Workflow</div>
+    <div class="topnav-btn" onclick="showPage('hasil',this)">Hasil & Impact</div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-chip"><div class="pulse"></div>AI AKTIF</div>
+    <div class="user-badge">Nurhidayat C.P.</div>
+  </div>
+</div>
+
+<div class="body-layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="side-label">Menu</div>
+  <div class="side-item active" onclick="showPage('dashboard',this, true)">
+    <span class="side-icon">⬡</span> Dashboard
+  </div>
+  <div class="side-item" onclick="showPage('aiassist',this, true)">
+    <span class="side-icon">✦</span> AI Assistant
+    <span class="side-badge cyan">LIVE</span>
+  </div>
+  <div class="side-item" onclick="showPage('workflow',this, true)">
+    <span class="side-icon">◈</span> Workflow
+  </div>
+  <div class="side-item" onclick="showPage('hasil',this, true)">
+    <span class="side-icon">▦</span> Impact
+    <span class="side-badge violet">98%</span>
+  </div>
+
+  <div class="side-label">Tools</div>
+  <div class="side-item" onclick="showPage('usecases',this, true)">
+    <span class="side-icon">◉</span> Use Cases
+  </div>
+  <div class="side-item" onclick="showPage('log',this, true)">
+    <span class="side-icon">▤</span> Activity Log
+    <span class="side-badge">24</span>
+  </div>
+
+  <div style="margin-top:auto; padding:12px 8px 0;">
+    <div style="background:var(--cyan-dim);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:12px;font-size:11px;color:var(--text2);line-height:1.6">
+      <div style="color:var(--cyan);font-weight:600;margin-bottom:4px;font-size:12px">💡 Tip</div>
+      Coba tab <strong style="color:var(--text)">AI Assistant</strong> — tanya langsung ke AI tentang operasional!
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="ph">
+      <div class="ph-eyebrow">Nurhidayat Catur Prasetiyo · PPIC & Operations</div>
+      <div class="ph-title">AI Workflow & Digitalisasi Operasional</div>
+      <div class="ph-sub">Sistem otomasi berbasis AI untuk perencanaan produksi, inventaris, dan pelaporan operasional</div>
+    </div>
+
+    <div class="g4">
+      <div class="card">
+        <div class="card-title">Waktu Hemat <span class="card-badge cb-green">▲ OTOMASI</span></div>
+        <div class="kpi-val" style="color:var(--green)">65%</div>
+        <div class="kpi-lbl">Efisiensi Pelaporan</div>
+        <div class="kpi-sub">Manual: 4 jam → <span class="up">22 menit</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Akurasi Data <span class="card-badge cb-cyan">LIVE</span></div>
+        <div class="kpi-val" style="color:var(--cyan)">98%</div>
+        <div class="kpi-lbl">Laporan Mingguan</div>
+        <div class="kpi-sub">Error manual: <span class="up">-94%</span> berkurang</div>
+      </div>
+      <div class="card">
+        <div class="card-title">AI Requests <span class="card-badge cb-violet">HARI INI</span></div>
+        <div class="kpi-val" style="color:var(--violet)">247</div>
+        <div class="kpi-lbl">Permintaan Diproses</div>
+        <div class="kpi-sub">Avg response: <span class="up">1.2 detik</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Task Selesai <span class="card-badge cb-amber">MTD</span></div>
+        <div class="kpi-val" style="color:var(--amber)">1.2K</div>
+        <div class="kpi-lbl">Tugas Otomatis</div>
+        <div class="kpi-sub">Dari <span class="up">natural language</span> input</div>
+      </div>
+    </div>
+
+    <!-- Workflow Overview -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Alur Kerja AI — End to End</div>
+      <div class="workflow-nodes">
+        <div class="wf-node">
+          <div class="wf-icon cyan">💬</div>
+          <div class="wf-label">Input Natural</div>
+          <div class="wf-sub">Bahasa sehari-hari</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-node">
+          <div class="wf-icon violet">🧠</div>
+          <div class="wf-label">AI Processing</div>
+          <div class="wf-sub">Parsing & intent</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-node">
+          <div class="wf-icon amber">⚙</div>
+          <div class="wf-label">Eksekusi Tugas</div>
+          <div class="wf-sub">Action otomatis</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-node">
+          <div class="wf-icon green">📋</div>
+          <div class="wf-label">Dokumentasi</div>
+          <div class="wf-sub">Auto-log ke sistem</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-node">
+          <div class="wf-icon cyan">📊</div>
+          <div class="wf-label">Laporan</div>
+          <div class="wf-sub">Generate otomatis</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-node">
+          <div class="wf-icon violet">🔔</div>
+          <div class="wf-label">Notifikasi</div>
+          <div class="wf-sub">Alert real-time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Teknologi yang Digunakan</div>
+        <div>
+          <div class="metric-row">
+            <span class="metric-name">AI Language Model (LLM)</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:95%;background:var(--cyan)"></div></div>
+              <span class="metric-val" style="color:var(--cyan)">95%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Google Sheets Automation</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:90%;background:var(--green)"></div></div>
+              <span class="metric-val" style="color:var(--green)">90%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Prompt Engineering</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:88%;background:var(--violet)"></div></div>
+              <span class="metric-val" style="color:var(--violet)">88%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Workflow Design (ClickUp)</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:82%;background:var(--amber)"></div></div>
+              <span class="metric-val" style="color:var(--amber)">82%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Data Pipeline & Integration</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:78%;background:var(--cyan2)"></div></div>
+              <span class="metric-val" style="color:var(--cyan2)">78%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Proyek AI yang Telah Dibangun</div>
+        <table class="tbl">
+          <thead><tr><th>Proyek</th><th>Status</th><th>Impact</th></tr></thead>
+          <tbody>
+            <tr><td>El Sufi Admin Flow</td><td><span class="card-badge cb-green">DEPLOYED</span></td><td>-60% waktu admin</td></tr>
+            <tr><td>AI Agent Workflow</td><td><span class="card-badge cb-green">DEPLOYED</span></td><td>1.2K+ task/bln</td></tr>
+            <tr><td>Procurement Automation</td><td><span class="card-badge cb-green">DEPLOYED</span></td><td>Real-time tracking</td></tr>
+            <tr><td>SIMKA HR System</td><td><span class="card-badge cb-green">DEPLOYED</span></td><td>100+ karyawan</td></tr>
+            <tr><td>Finance Auto-Report</td><td><span class="card-badge cb-green">DEPLOYED</span></td><td>3 hari → 1 hari</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ AI ASSISTANT ══ -->
+  <div id="page-aiassist" class="page">
+    <div class="ph">
+      <div class="ph-eyebrow">AI ASSISTANT · POWERED BY CLAUDE</div>
+      <div class="ph-title">Tanya AI Operasional</div>
+      <div class="ph-sub">AI ini tahu tentang PPIC, supply chain, inventory, dan digitalisasi operasional — tanya apa saja!</div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <div class="ai-name">OpsAI — Asisten Operasional</div>
+          <div class="ai-desc">Spesialis PPIC · Inventory · Supply Chain · Digitalisasi</div>
+        </div>
+        <div style="margin-left:auto" class="card-badge cb-green">● ONLINE</div>
+      </div>
+
+      <div class="chat-suggestions">
+        <div class="suggestion-chip" onclick="sendSuggestion(this)">Apa itu MRP?</div>
+        <div class="suggestion-chip" onclick="sendSuggestion(this)">Cara hitung safety stock</div>
+        <div class="suggestion-chip" onclick="sendSuggestion(this)">Tips digitalisasi PPIC</div>
+        <div class="suggestion-chip" onclick="sendSuggestion(this)">Manfaat AI di operasional</div>
+        <div class="suggestion-chip" onclick="sendSuggestion(this)">Apa itu reorder point?</div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-avatar ai">🤖</div>
+          <div class="msg-bubble">
+            Halo! Saya <strong>OpsAI</strong>, asisten AI untuk operasional manufaktur. 👋<br><br>
+            Saya siap membantu Anda dengan pertanyaan seputar <strong>PPIC, inventory management, supply chain, MRP, dan digitalisasi operasional</strong>.<br><br>
+            Silakan tanyakan apa saja — atau pilih topik di atas!
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" placeholder="Tanya tentang PPIC, inventory, supply chain, atau digitalisasi operasional..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WORKFLOW ══ -->
+  <div id="page-workflow" class="page">
+    <div class="ph">
+      <div class="ph-eyebrow">SISTEM WORKFLOW</div>
+      <div class="ph-title">Desain Alur Kerja Digital</div>
+      <div class="ph-sub">Arsitektur sistem otomasi operasional yang dibangun dari pengalaman nyata</div>
+    </div>
+
+    <div class="usecase-grid">
+      <div class="usecase-card active" onclick="selectUC(this,'admin')">
+        <div class="uc-icon">📋</div>
+        <div class="uc-name">Admin Flow Digital</div>
+        <div class="uc-desc">Sistem administrasi digital penuh — menggantikan proses manual 100%</div>
+      </div>
+      <div class="usecase-card" onclick="selectUC(this,'procurement')">
+        <div class="uc-icon">🛒</div>
+        <div class="uc-name">Procurement Automation</div>
+        <div class="uc-desc">Tracking PO otomatis dengan real-time status dan approval flow</div>
+      </div>
+      <div class="usecase-card" onclick="selectUC(this,'ai-agent')">
+        <div class="uc-icon">🤖</div>
+        <div class="uc-name">AI Agent Workflow</div>
+        <div class="uc-desc">Permintaan bahasa alami → tindakan terstruktur via AI agent</div>
+      </div>
+      <div class="usecase-card" onclick="selectUC(this,'finance')">
+        <div class="uc-icon">💹</div>
+        <div class="uc-name">Finance Auto-Report</div>
+        <div class="uc-desc">Rekap keuangan bulanan: dari 3 hari → 1 hari otomatis</div>
+      </div>
+      <div class="usecase-card" onclick="selectUC(this,'logistics')">
+        <div class="uc-icon">🚚</div>
+        <div class="uc-name">Logistics Tracking</div>
+        <div class="uc-desc">Manajemen 100+ klien, SLA monitoring, dan optimasi vendor</div>
+      </div>
+      <div class="usecase-card" onclick="selectUC(this,'hr')">
+        <div class="uc-icon">👥</div>
+        <div class="uc-name">SIMKA HR System</div>
+        <div class="uc-desc">Sistem informasi karyawan berbasis Excel otomasi untuk 100+ staff</div>
+      </div>
+    </div>
+
+    <div class="card" id="ucDetail">
+      <div class="card-title" id="ucTitle">ADMIN FLOW DIGITAL — EL SUFI PUBLISHING</div>
+      <div id="ucContent"></div>
+    </div>
+  </div>
+
+  <!-- ══ HASIL ══ -->
+  <div id="page-hasil" class="page">
+    <div class="ph">
+      <div class="ph-eyebrow">HASIL & DAMPAK NYATA</div>
+      <div class="ph-title">Pencapaian Terukur</div>
+      <div class="ph-sub">Semua angka berdasarkan pengalaman kerja nyata 2013–2025</div>
+    </div>
+    <div class="g3">
+      <div class="card" style="border-color:rgba(0,212,255,0.3)">
+        <div class="card-title">Digitalisasi Admin <span class="card-badge cb-cyan">EL SUFI</span></div>
+        <div class="kpi-val" style="color:var(--cyan);font-size:44px">60%</div>
+        <div class="kpi-lbl">Efisiensi Dokumentasi</div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7">
+          Sistem administrasi digital penuh menggantikan seluruh proses manual. Sentralisasi data entry, task tracking, dan pelaporan dalam satu platform terintegrasi.
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(168,85,247,0.3)">
+        <div class="card-title">AI Agent Workflow <span class="card-badge cb-violet">2024</span></div>
+        <div class="kpi-val" style="color:var(--violet);font-size:44px">1.2K</div>
+        <div class="kpi-lbl">Task/Bulan Otomatis</div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7">
+          Permintaan bahasa alami dikonversi otomatis menjadi tindakan terstruktur dan terdokumentasi. Tim bisa request task tanpa perlu form manual.
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(16,185,129,0.3)">
+        <div class="card-title">Reporting Speed <span class="card-badge cb-green">FINANCE</span></div>
+        <div class="kpi-val" style="color:var(--green);font-size:44px">-67%</div>
+        <div class="kpi-lbl">Waktu Rekap Keuangan</div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7">
+          Template kalkulasi otomatis memangkas rekap keuangan bulanan dari 3 hari kerja menjadi hanya 1 hari — tanpa kesalahan perhitungan.
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Timeline Pengembangan Sistem</div>
+        <div style="padding:8px 0">
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0">2013</div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--text)">PPIC Manual System</div><div style="font-size:11px;color:var(--text2)">Dokumen fisik, laporan Excel dasar</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0">2015</div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--text)">SIMKA HR Sistem</div><div style="font-size:11px;color:var(--text2)">Excel otomasi untuk 100+ karyawan</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0">2022</div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--cyan)">Admin Flow Digital</div><div style="font-size:11px;color:var(--text2)">Digitalisasi penuh proses administrasi</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0">2023</div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--violet)">Procurement Automation</div><div style="font-size:11px;color:var(--text2)">Approval flow & real-time PO tracking</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:10px 0">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);width:36px;flex-shrink:0">2024</div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--green)">AI Agent Workflow ★</div><div style="font-size:11px;color:var(--text2)">Natural language → structured action via AI</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ringkasan Dampak Keseluruhan</div>
+        <div>
+          <div class="metric-row">
+            <span class="metric-name">Pengurangan kerja manual</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:65%;background:var(--cyan)"></div></div>
+              <span class="metric-val" style="color:var(--cyan)">65%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Peningkatan akurasi data</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:98%;background:var(--green)"></div></div>
+              <span class="metric-val" style="color:var(--green)">98%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Efisiensi dokumentasi</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:60%;background:var(--violet)"></div></div>
+              <span class="metric-val" style="color:var(--violet)">60%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Penghematan biaya logistik</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:15%;background:var(--amber)"></div></div>
+              <span class="metric-val" style="color:var(--amber)">15%</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-name">Pengurangan waktu rekap</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="metric-bar"><div class="metric-fill" style="width:67%;background:var(--green)"></div></div>
+              <span class="metric-val" style="color:var(--green)">67%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ USE CASES ══ -->
+  <div id="page-usecases" class="page">
+    <div class="ph">
+      <div class="ph-eyebrow">USE CASES</div>
+      <div class="ph-title">Contoh Implementasi AI</div>
+      <div class="ph-sub">Kasus nyata penggunaan AI dan otomasi dalam operasional sehari-hari</div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="card-title">Contoh Prompt AI Operasional</div>
+        <table class="tbl"><thead><tr><th>Input Natural Language</th><th>Aksi Otomatis</th></tr></thead>
+        <tbody>
+          <tr><td>"Buatkan laporan stok hari ini"</td><td>Generate inventory summary PDF</td></tr>
+          <tr><td>"Stok tepung hampir habis"</td><td>Buat PO draft + notifikasi procurement</td></tr>
+          <tr><td>"Jadwal produksi minggu depan"</td><td>Kalkulasi MRP + buat jadwal produksi</td></tr>
+          <tr><td>"Rekap pengiriman bulan Juni"</td><td>Kompilasi data + generate laporan logistik</td></tr>
+          <tr><td>"Cek kehadiran tim hari ini"</td><td>Pull data absensi + ringkasan kehadiran</td></tr>
+          <tr><td>"Berapa biaya operasional bulan ini?"</td><td>Hitung & tampilkan breakdown biaya</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card"><div class="card-title">ROI Implementasi AI</div>
+        <div style="padding:8px 0">
+          <div style="text-align:center;padding:16px;background:var(--s2);border-radius:8px;margin-bottom:12px;border:1px solid var(--border2)">
+            <div style="font-size:40px;font-weight:800;color:var(--cyan)">72 <span style="font-size:20px">jam</span></div>
+            <div style="font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:1px;margin-top:4px">DIHEMAT PER BULAN</div>
+          </div>
+          <div class="metric-row"><span class="metric-name">Nilai jam kerja hemat</span><span class="metric-val" style="color:var(--green)">~Rp 3.6 Jt/bln</span></div>
+          <div class="metric-row"><span class="metric-name">Error rate berkurang</span><span class="metric-val" style="color:var(--cyan)">-94%</span></div>
+          <div class="metric-row"><span class="metric-name">Kepuasan tim</span><span class="metric-val" style="color:var(--violet)">+40%</span></div>
+          <div class="metric-row"><span class="metric-name">Waktu onboarding baru</span><span class="metric-val" style="color:var(--amber)">-50%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LOG ══ -->
+  <div id="page-log" class="page">
+    <div class="ph">
+      <div class="ph-eyebrow">ACTIVITY LOG</div>
+      <div class="ph-title">Log Aktivitas Sistem</div>
+      <div class="ph-sub">Semua aktivitas AI dan otomasi tercatat real-time</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Log Real-time <span class="card-badge cb-green">LIVE</span></div>
+      <div id="actLog" style="font-family:var(--mono);font-size:11px;line-height:2;max-height:400px;overflow-y:auto;color:var(--text2)"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /body-layout -->
+
+<div class="footer">
+  <span>AI WorkflowOS · Digitalisasi Operasional</span>
+  <span>Dibuat oleh: <span class="footer-hl">Nurhidayat Catur Prasetiyo</span> · PPIC & Operations Specialist</span>
+  <span class="footer-hl">v3.1.0</span>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ── NAVIGATION ──────────────────────────────────────────
+function showPage(id, el, fromSidebar=false) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+
+  if(fromSidebar){
+    document.querySelectorAll('.side-item').forEach(s=>s.classList.remove('active'));
+    el.classList.add('active');
+  } else {
+    document.querySelectorAll('.topnav-btn').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  if(id==='log') startActivityLog();
+}
+
+// ── CHAT AI (real Claude API) ────────────────────────────
+const SYSTEM_PROMPT = `Kamu adalah OpsAI, asisten AI spesialis operasional manufaktur yang dibuat oleh Nurhidayat Catur Prasetiyo — seorang PPIC & Operations Specialist dengan pengalaman 10+ tahun.
+
+Kamu ahli dalam:
+- PPIC (Production Planning & Inventory Control)
+- MRP (Material Requirements Planning)
+- Manajemen inventaris dan supply chain
+- Digitalisasi operasional dan otomasi workflow
+- Pelaporan operasional dan analisis data
+- HR sistem dan administrasi digital
+
+Jawab dalam Bahasa Indonesia yang profesional tapi ramah. Jawaban singkat dan to-the-point, maksimal 3-4 paragraf. Gunakan bullet points jika sesuai. Berikan contoh praktis dari konteks manufaktur Indonesia jika relevan.`;
+
+let chatHistory = [];
+let isTyping = false;
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text || isTyping) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  appendMsg('user', text);
+  chatHistory.push({role:'user', content: text});
+
+  await getAIResponse();
+}
+
+function sendSuggestion(el) {
+  const text = el.textContent;
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function appendMsg(role, content, isHTML=false) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role==='ai' ? '<div class="msg-avatar ai">🤖</div>' : '<div class="msg-avatar user">N</div>';
+  const bubble = isHTML ? content : content.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>').replace(/•/g,'•');
+  div.innerHTML = (role==='ai' ? avatar : '') + `<div class="msg-bubble">${bubble}</div>` + (role==='user' ? avatar : '');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typingIndicator';
+  div.innerHTML = '<div class="msg-avatar ai">🤖</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  document.getElementById('typingIndicator')?.remove();
+}
+
+async function getAIResponse() {
+  isTyping = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+
+    const data = await res.json();
+    removeTyping();
+
+    const reply = data.content?.map(b=>b.text||'').join('') || 'Maaf, terjadi kesalahan. Silakan coba lagi.';
+    chatHistory.push({role:'assistant', content:reply});
+    appendMsg('ai', reply);
+
+  } catch(e) {
+    removeTyping();
+    appendMsg('ai', 'Maaf, tidak bisa terhubung ke AI saat ini. Pastikan koneksi internet tersedia dan coba lagi.');
+  }
+
+  isTyping = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ── WORKFLOW USE CASES ───────────────────────────────────
+const ucData = {
+  admin: {
+    title: 'ADMIN FLOW DIGITAL — EL SUFI PUBLISHING (2022–2025)',
+    content: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px">
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:2px;margin-bottom:8px">SEBELUM</div>
+        <ul style="font-size:12px;color:var(--text2);line-height:2;padding-left:16px">
+          <li>Form fisik & email manual</li><li>Dokumentasi tersebar, tidak terstruktur</li>
+          <li>Task tracking via WhatsApp</li><li>Laporan dibuat manual setiap minggu</li>
+        </ul>
+      </div>
+      <div style="background:var(--cyan-dim);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:14px">
+        <div style="font-size:10px;font-family:var(--mono);color:var(--cyan2);letter-spacing:2px;margin-bottom:8px">SESUDAH</div>
+        <ul style="font-size:12px;color:var(--text);line-height:2;padding-left:16px">
+          <li>Dashboard digital terpusat</li><li>Data entry, task, dan laporan terintegrasi</li>
+          <li>Auto-notifikasi & tracking otomatis</li><li>Laporan generate sendiri tiap minggu</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--cyan)">60%</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">EFISIENSI DOKUMENTASI</div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--green)">98%</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">AKURASI LAPORAN</div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--violet)">-65%</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">WAKTU PELAPORAN MANUAL</div>
+      </div>
+    </div>`
+  },
+  'ai-agent': {
+    title: 'AI AGENT WORKFLOW — 2024',
+    content: `<div style="margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8">
+      Sistem AI Agent yang memungkinkan anggota tim mengirimkan permintaan tugas dalam bahasa alami, yang kemudian secara otomatis dikonversi menjadi tindakan terstruktur dan terdokumentasi ke dalam sistem.
+    </div>
+    <div style="background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:16px;font-family:var(--mono);font-size:12px;line-height:2;margin-bottom:16px">
+      <div style="color:var(--text3);margin-bottom:4px">// Contoh alur kerja</div>
+      <div><span style="color:var(--cyan)">INPUT:</span> <span style="color:var(--text)">"Buat laporan pengiriman minggu ini untuk client Tokopedia"</span></div>
+      <div><span style="color:var(--violet)">PARSE:</span> <span style="color:var(--text2)">intent=laporan, scope=pengiriman, period=minggu_ini, client=tokopedia</span></div>
+      <div><span style="color:var(--amber)">ACTION:</span> <span style="color:var(--text2)">pull_data() → calculate() → format_report() → save_doc()</span></div>
+      <div><span style="color:var(--green)">OUTPUT:</span> <span style="color:var(--text)">Laporan PDF ter-generate + log di sistem + notifikasi selesai</span></div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--violet)">1.2K+</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">TASK/BULAN</div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--cyan)">1.2s</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">AVG RESPONSE</div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;flex:1">
+        <div style="font-size:28px;font-weight:800;color:var(--green)">99.1%</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px">SUCCESS RATE</div>
+      </div>
+    </div>`
+  },
+  procurement: {
+    title: 'PROCUREMENT AUTOMATION',
+    content: `<div style="margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8">Sistem pengadaan berbasis spreadsheet dengan tracking otomatis, approval flow, dan pembaruan status real-time untuk meningkatkan transparansi purchasing.</div>
+    <table class="tbl"><thead><tr><th>Fitur</th><th>Manual (Sebelum)</th><th>Otomasi (Sesudah)</th></tr></thead><tbody>
+      <tr><td>Buat Purchase Order</td><td>30-60 menit</td><td>5 menit otomatis</td></tr>
+      <tr><td>Tracking status PO</td><td>Email manual</td><td>Real-time dashboard</td></tr>
+      <tr><td>Approval flow</td><td>Print & tanda tangan</td><td>Digital approval</td></tr>
+      <tr><td>Laporan pengadaan</td><td>Rekap manual akhir bulan</td><td>Auto-generate tiap minggu</td></tr>
+    </tbody></table>`
+  },
+  finance: {
+    title: 'FINANCE AUTO-REPORT SYSTEM',
+    content: `<div style="margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8">Template kalkulasi keuangan otomatis yang memangkas waktu rekap bulanan dari 3 hari kerja menjadi hanya 1 hari dengan akurasi 100%.</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:40px;padding:20px;background:var(--s2);border-radius:8px;border:1px solid var(--border)">
+      <div style="text-align:center"><div style="font-size:48px;font-weight:800;color:var(--red)">3</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px">HARI (MANUAL)</div></div>
+      <div style="font-size:32px;color:var(--text3)">→</div>
+      <div style="text-align:center"><div style="font-size:48px;font-weight:800;color:var(--green)">1</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px">HARI (OTOMASI)</div></div>
+    </div>`
+  },
+  logistics: {
+    title: 'LOGISTICS TRACKING SYSTEM',
+    content: `<div style="margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8">Manajemen pengiriman untuk 100+ klien di seluruh Indonesia dengan SLA monitoring, negosiasi vendor, dan optimasi rute pengiriman.</div>
+    <div class="g2" style="gap:12px;margin-bottom:0"><div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center"><div style="font-size:32px;font-weight:800;color:var(--cyan)">100+</div><div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px;margin-top:4px">KLIEN AKTIF</div></div>
+    <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center"><div style="font-size:32px;font-weight:800;color:var(--green)">-15%</div><div style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1px;margin-top:4px">BIAYA PENGIRIMAN</div></div></div>`
+  },
+  hr: {
+    title: 'SIMKA HR SYSTEM — PT KALIMAS MENARA JAYA',
+    content: `<div style="margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8">Sistem Informasi Manajemen Karyawan berbasis Excel advanced untuk 100+ karyawan — dibuat dari nol sebagai solusi low-cost yang tepat sasaran.</div>
+    <table class="tbl"><thead><tr><th>Modul</th><th>Fungsi</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Data Karyawan</td><td>Profil lengkap 100+ staff</td><td><span class="card-badge cb-green">AKTIF</span></td></tr>
+      <tr><td>Absensi Digital</td><td>Auto-recap bulanan + payroll</td><td><span class="card-badge cb-green">AKTIF</span></td></tr>
+      <tr><td>Rekrutmen</td><td>Tracking kandidat & onboarding</td><td><span class="card-badge cb-green">AKTIF</span></td></tr>
+      <tr><td>Kepatuhan BPJS</td><td>Auto-reminder perpanjangan</td><td><span class="card-badge cb-green">AKTIF</span></td></tr>
+    </tbody></table>`
+  }
+};
+
+function selectUC(el, id) {
+  document.querySelectorAll('.usecase-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('ucTitle').textContent = ucData[id]?.title || '';
+  document.getElementById('ucContent').innerHTML = ucData[id]?.content || '';
+}
+selectUC(document.querySelector('.usecase-card'), 'admin');
+
+// ── ACTIVITY LOG ─────────────────────────────────────────
+const logMsgs = [
+  ['AI','Permintaan diproses: "laporan stok harian" → inventory_report.pdf dibuat','cyan'],
+  ['SYS','Sinkronisasi data produksi selesai — 4,920 unit tercatat','green'],
+  ['AI','Intent terdeteksi: reorder_request → Draft PO dibuat untuk RM-0055','violet'],
+  ['SYS','Backup database otomatis — 02:00 WIB — sukses','green'],
+  ['AI','Laporan keuangan bulanan digenerate — waktu: 8 menit','cyan'],
+  ['WARN','Stok RM-0067 kritis — alert dikirim ke procurement','amber'],
+  ['AI','Jadwal produksi minggu 24 dikalkulasi via MRP','violet'],
+  ['SYS','Approval PO-2026-048 diterima — vendor notifikasi terkirim','green'],
+  ['AI','Rekap absensi otomatis — 238/247 hadir hari ini','cyan'],
+  ['SYS','Uptime sistem: 99.8% — semua proses berjalan normal','green'],
+];
+let logRunning = false;
+let logIdx = 0;
+
+function startActivityLog() {
+  if(logRunning) return;
+  logRunning = true;
+  const el = document.getElementById('actLog');
+  if(!el) return;
+  for(let i=0;i<8;i++) addLogEntry(el);
+  setInterval(()=>addLogEntry(el), 2500);
+}
+
+function addLogEntry(el) {
+  const m = logMsgs[logIdx % logMsgs.length]; logIdx++;
+  const now = new Date();
+  const t = now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const colors = {cyan:'var(--cyan)',green:'var(--green)',violet:'var(--violet)',amber:'var(--amber)'};
+  const line = document.createElement('div');
+  line.style.cssText = 'display:flex;gap:14px;padding:3px 0;border-bottom:1px solid rgba(30,45,66,0.4)';
+  line.innerHTML = `<span style="color:var(--text3);flex-shrink:0">[${t}]</span><span style="color:${colors[m[2]]};flex-shrink:0">[${m[0]}]</span><span style="color:var(--text2)">${m[1]}</span>`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+  if(el.children.length > 30) el.removeChild(el.firstChild);
+}
+</script>
+</body>
+</html>
